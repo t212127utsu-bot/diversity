@@ -3,41 +3,60 @@
 #include <iomanip>
 #include <fstream>
 #include <string>
-#include <random>
+#include <cmath>
 
 #include "simulation.hpp"
-#include "theory.hpp"
 
 using namespace std;
 
-int main() {
-    int MODE, L, n_bit;
-    long long trials = 0;
-    cout << "MODE? (Sim:0, Theory:1) : "; cin >> MODE;
-    cout << "L (Diversity) : "; cin >> L;
-    cout << "n_bit (BPSK:1, 4QAM:2, 16QAM:4) : "; cin >> n_bit;
-    if (MODE == 0) { cout << "Trials : "; cin >> trials; }
+int main(int argc, char* argv[]) {
+    int K_under;
+    int n_bit_under;
+    double EbN0_dB_under;
+    long long trials_under;
 
-    string modName = (n_bit == 1) ? "BPSK" : (n_bit == 2) ? "4QAM" : "16QAM";
-    string filename = ((MODE == 1) ? "theory_" : "sim_") + modName + "_L" + to_string(L) + ".csv";
-
-    ofstream ofs(filename, ios::out | ios::trunc);
-    if (!ofs) { cerr << "Error opening file!" << endl; return 1; }
-
-    cout << "\nEb/N0[dB], Result_BER" << endl;
-    cout << "----------------------------------------" << endl;
-    ofs << "Eb/N0[dB],Result_BER" << endl;
-    cout << fixed << setprecision(8);
-
-    for (double db = 0.0; db <= 20.0; db += 1.0) {
-        double result = (MODE == 1) ? Theory::get_BER(db, L, n_bit) : run_simulation(db, L, n_bit, trials);
-        cout << setw(8) << (int)db << "    , " << result << endl;
-        ofs << db << "," << result << endl;
-        ofs.flush();
+    // コマンドライン引数がある場合はそれを使用、ない場合は入力を促す
+    if (argc >= 5) {
+        K_under = stoi(argv[1]);
+        n_bit_under = stoi(argv[2]);
+        EbN0_dB_under = stod(argv[3]);
+        trials_under = stoll(argv[4]);
+    } else {
+        cout << "K (Dimension, e.g., 2) : "; cin >> K_under;
+        cout << "n_bit (M-PAM: M=2^n_bit) : "; cin >> n_bit_under;
+        cout << "Eb/N0 [dB] : "; cin >> EbN0_dB_under;
+        cout << "Trials : "; cin >> trials_under;
     }
 
-    ofs.close();
+    string filename_under = "result_sweep_K" + to_string(K_under) + "_M" + to_string((int)pow(2, n_bit_under)) + "_EbN0" + to_string((int)EbN0_dB_under) + ".csv";
+    ofstream ofs_under(filename_under, ios::out | ios::trunc);
+    if (!ofs_under) { cerr << "Error: Could not open file " << filename_under << endl; return 1; }
+
+    ofs_under << "theta,BER" << endl;
+    
+    cout << "\n--- SSD Parameter Sweep ---" << endl;
+    cout << "K     : " << K_under << endl;
+    cout << "M     : " << (int)pow(2, n_bit_under) << " (n_bit=" << n_bit_under << ")" << endl;
+    cout << "Eb/N0 : " << EbN0_dB_under << " [dB]" << endl;
+    cout << "Trials: " << trials_under << endl;
     cout << "----------------------------------------" << endl;
-    cout << "Saved: " << filename << endl;
+    cout << " theta [deg] |     BER" << endl;
+    cout << "-------------|--------------------------" << endl;
+
+    // 0度から45度まで5度刻みでスイープ
+    for (double theta_deg_under = 0.0; theta_deg_under <= 45.1; theta_deg_under += 5.0) {
+        double ber_result_under = run_simulation(EbN0_dB_under, K_under, n_bit_under, theta_deg_under, trials_under);
+        
+        cout << fixed << setprecision(1) << setw(12) << theta_deg_under << " | " 
+             << scientific << setprecision(8) << ber_result_under << endl;
+        
+        ofs_under << fixed << setprecision(1) << theta_deg_under << "," 
+                  << scientific << setprecision(8) << ber_result_under << endl;
+    }
+
+    ofs_under.close();
+    cout << "----------------------------------------" << endl;
+    cout << "Results saved to: " << filename_under << endl;
+
     return 0;
 }
