@@ -26,57 +26,66 @@ namespace {
             generate_all_index_combinations(k + 1, K, M, current, all_combinations);
         }
     }
+
+    // 回転行列 R の生成 (資料の定義に基づく)
+    void get_rotation_matrix_under(int K, double theta_deg_under, std::vector<std::vector<double>>& R_under) {
+        double rad_under = theta_deg_under * M_PI / 180.0;
+        double c = std::cos(rad_under);
+        double s = std::sin(rad_under);
+
+        if (K == 2) {
+            R_under[0][0] = c; R_under[0][1] = -s;
+            R_under[1][0] = s; R_under[1][1] = c;
+        } else if (K == 3) {
+            double c2 = c * c;
+            double s2 = s * s;
+            double s3 = s2 * s;
+            // 資料の式 51-61
+            R_under[0][0] = c2;             R_under[0][1] = -s * c;         R_under[0][2] = -s;
+            R_under[1][0] = s * c + s2 * c; R_under[1][1] = c2 - s3;        R_under[1][2] = -s * c;
+            R_under[2][0] = s2 - s * c2;    R_under[2][1] = s * c + s2 * c; R_under[2][2] = c2;
+        } else {
+            // デフォルトは単位行列
+            for(int i=0; i<K; ++i) R_under[i][i] = 1.0;
+        }
+    }
 }
 
 double run_simulation(double EbN0dB, int K, int n_bit, double theta, long long trials) {
     int M = (int)std::pow(2, n_bit);
 
-    // 1. 回転行列Rの生成 (Eigenを排除して手動で作成)
-    double rad = theta * M_PI / 180.0;
+    // 1. 回転行列 R の生成と転置 Rt の用意
     std::vector<std::vector<double>> R(K, std::vector<double>(K, 0.0));
-    
-    if (K == 2) {
-        double c = std::cos(rad);
-        double s = std::sin(rad);
-        R[0][0] = c; R[0][1] = -s;
-        R[1][0] = s; R[1][1] = c;
-    } else if (K == 3) {
-        double c = std::cos(rad);
-        double s = std::sin(rad);
-        // R = Rz * Ry * Rx (theory_opt.cpp と同じ構成)
-        double Rx[3][3] = {{1, 0, 0}, {0, c, -s}, {0, s, c}};
-        double Ry[3][3] = {{c, 0, s}, {0, 1, 0}, {-s, 0, c}};
-        double Rz[3][3] = {{c, -s, 0}, {s, c, 0}, {0, 0, 1}};
-        
-        double tmp[3][3] = {0};
-        for(int i=0; i<3; i++) for(int j=0; j<3; j++) for(int k=0; k<3; k++) tmp[i][j] += Ry[i][k] * Rx[k][j];
-        for(int i=0; i<3; i++) for(int j=0; j<3; j++) for(int k=0; k<3; k++) R[i][j] += Rz[i][k] * tmp[k][j];
-    } else {
-        // K=2, 3 以外は単位行列
-        for(int i=0; i<K; i++) R[i][i] = 1.0;
+    get_rotation_matrix_under(K, theta, R);
+
+    std::vector<std::vector<double>> Rt(K, std::vector<double>(K));
+    for (int i = 0; i < K; ++i) {
+        for (int j = 0; j < K; ++j) {
+            Rt[i][j] = R[j][i];
+        }
     }
 
     // 2. 雑音分散の計算
-    double EsN0_lin = std::pow(10.0, EbN0dB / 10.0) * (double)n_bit;
-    double sigma_sq = (double)(M * M - 1) / (6.0 * EsN0_lin);
+    // Es/N0 = Eb/N0 * (bits_per_complex_symbol), 1シンボルは I,Q 各 n_bit なので計 2*n_bit
+    double EbN0_lin = std::pow(10.0, EbN0dB / 10.0);
+    double EsN0_lin = EbN0_lin * (2.0 * n_bit);
+    // 信号点 {±1, ±3, ...} の平均電力 E_avg = (M^2-1)/3
+    // Complex Es = 2 * E_avg. sigma^2 = Es / (2 * EsN0_lin) = (M^2-1) / (3 * EsN0_lin)
+    double sigma_sq = (double)(M * M - 1) / (3.0 * EsN0_lin);
     double sigma = std::sqrt(sigma_sq);
 
-    // 3. 全送信候補点 (y = Rx) の事前計算
+    // 3. 送信候補点 (y_hat = Rt * x_hat) の事前計算 (I, Q 共通)
     std::vector<std::vector<int>> all_combinations;
     std::vector<int> buf(K);
     generate_all_index_combinations(0, K, M, buf, all_combinations);
 
     std::vector<std::vector<double>> candidates_y(all_combinations.size(), std::vector<double>(K));
     for (size_t i = 0; i < all_combinations.size(); ++i) {
-        std::vector<double> x_cand(K);
-        for (int k = 0; k < K; ++k) {
-            x_cand[k] = (double)(2 * all_combinations[i][k] + 1 - M);
-        }
-        // 行列乗算 y = Rx
         for (int row = 0; row < K; ++row) {
             candidates_y[i][row] = 0;
             for (int col = 0; col < K; ++col) {
-                candidates_y[i][row] += R[row][col] * x_cand[col];
+                double x_val = (double)(2 * all_combinations[i][col] + 1 - M);
+                candidates_y[i][row] += Rt[row][col] * x_val;
             }
         }
     }
@@ -87,55 +96,67 @@ double run_simulation(double EbN0dB, int K, int n_bit, double theta, long long t
     long long error_bits = 0;
 
     for (long long t = 0; t < trials; t++) {
-        // --- 送信側 ---
-        std::vector<int> sent_indices(K);
-        std::vector<double> x(K);
+        // --- 送信側: I軸とQ軸の独立生成 ---
+        std::vector<int> sent_idx_I(K), sent_idx_Q(K);
+        std::vector<double> y_I(K, 0.0), y_Q(K, 0.0);
         std::uniform_int_distribution<int> dist(0, M - 1);
+
         for (int k = 0; k < K; ++k) {
-            sent_indices[k] = dist(gen);
-            x[k] = (double)(2 * sent_indices[k] + 1 - M);
+            sent_idx_I[k] = dist(gen);
+            sent_idx_Q[k] = dist(gen);
         }
 
-        std::vector<double> y(K);
-        for (int row = 0; row < K; ++row) {
-            y[row] = 0;
-            for (int col = 0; col < K; ++col) {
-                y[row] += R[row][col] * x[col];
+        // 行列演算 y = Rt * x (IとQを独立に回転)
+        for (int i = 0; i < K; ++i) {
+            for (int j = 0; j < K; ++j) {
+                y_I[i] += Rt[i][j] * (double)(2 * sent_idx_I[j] + 1 - M);
+                y_Q[i] += Rt[i][j] * (double)(2 * sent_idx_Q[j] + 1 - M);
             }
         }
 
-        // --- 伝送路 (独立レイリーフェージング) ---
-        std::vector<double> r(K);
-        std::vector<double> h(K);
+        // --- 伝送路: 独立レイリーフェージング ---
+        // I成分とQ成分が異なるフェージング(h_I, h_Q)を通ることでダイバーシチを確保
+        std::vector<double> r_I(K), r_Q(K), h_I(K), h_Q(K);
+        auto gen_rayleigh = [&]() {
+            double real = n_dist(gen) / std::sqrt(2.0);
+            double imag = n_dist(gen) / std::sqrt(2.0);
+            return std::sqrt(real * real + imag * imag);
+        };
+
         for (int k = 0; k < K; ++k) {
-            double h_real = n_dist(gen) / std::sqrt(2.0);
-            double h_imag = n_dist(gen) / std::sqrt(2.0);
-            h[k] = std::sqrt(h_real * h_real + h_imag * h_imag);
-            r[k] = h[k] * y[k] + sigma * n_dist(gen);
+            h_I[k] = gen_rayleigh();
+            h_Q[k] = gen_rayleigh();
+            r_I[k] = h_I[k] * y_I[k] + sigma * n_dist(gen);
+            r_Q[k] = h_Q[k] * y_Q[k] + sigma * n_dist(gen);
         }
 
-        // --- 受信側 (最尤判定: ML Detection) ---
-        double min_metric = 1e18;
-        int best_cand_idx = 0;
-
-        for (int i = 0; i < (int)candidates_y.size(); ++i) {
-            double metric = 0;
-            for (int k = 0; k < K; ++k) {
-                double diff = r[k] - h[k] * candidates_y[i][k];
-                metric += diff * diff;
+        // --- 受信側: 最尤判定 (ML Detection) ---
+        auto ml_detect = [&](const std::vector<double>& r, const std::vector<double>& h) {
+            double min_metric = 1e18;
+            int best_idx = 0;
+            for (int i = 0; i < (int)candidates_y.size(); ++i) {
+                double metric = 0;
+                for (int k = 0; k < K; ++k) {
+                    double diff = r[k] - h[k] * candidates_y[i][k];
+                    metric += diff * diff;
+                }
+                if (metric < min_metric) {
+                    min_metric = metric;
+                    best_idx = i;
+                }
             }
-            if (metric < min_metric) {
-                min_metric = metric;
-                best_cand_idx = i;
-            }
-        }
+            return best_idx;
+        };
 
-        // --- BER計算 ---
-        const std::vector<int>& decoded_indices = all_combinations[best_cand_idx];
+        int decoded_idx_I = ml_detect(r_I, h_I);
+        int decoded_idx_Q = ml_detect(r_Q, h_Q);
+
+        // --- 誤りビット数のカウント ---
         for (int k = 0; k < K; ++k) {
-            error_bits += Utils::hamming_distance(index_to_gray(sent_indices[k]), index_to_gray(decoded_indices[k]));
+            error_bits += Utils::hamming_distance(index_to_gray(sent_idx_I[k]), index_to_gray(all_combinations[decoded_idx_I][k]));
+            error_bits += Utils::hamming_distance(index_to_gray(sent_idx_Q[k]), index_to_gray(all_combinations[decoded_idx_Q][k]));
         }
     }
 
-    return (double)error_bits / (trials * K * n_bit);
+    return (double)error_bits / (trials * K * 2 * n_bit);
 }

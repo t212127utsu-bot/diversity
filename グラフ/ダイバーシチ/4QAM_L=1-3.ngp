@@ -1,0 +1,722 @@
+#!ngraph
+#%creator: Ngraph for Windows
+#%version: 6.03
+new axisgrid
+	axisgrid::hidden=false
+	axisgrid::R=0
+	axisgrid::G=255
+	axisgrid::B=255
+	axisgrid::clip=true
+	axisgrid::redraw_flag=true
+	axisgrid::axis_x=
+	axisgrid::axis_y=
+	axisgrid::width1=5
+	axisgrid::style1='150 150'
+	axisgrid::width2=10
+	axisgrid::style2=
+	axisgrid::width3=20
+	axisgrid::style3=
+	axisgrid::background=false
+	axisgrid::BR=255
+	axisgrid::BG=255
+	axisgrid::BB=255
+
+new axisgrid
+	axisgrid::hidden=false
+	axisgrid::R=0
+	axisgrid::G=255
+	axisgrid::B=255
+	axisgrid::clip=true
+	axisgrid::redraw_flag=true
+	axisgrid::axis_x='axis:0'
+	axisgrid::axis_y='axis:1'
+	axisgrid::width1=5
+	axisgrid::style1='150 150'
+	axisgrid::width2=10
+	axisgrid::style2=
+	axisgrid::width3=20
+	axisgrid::style3=
+	axisgrid::background=false
+	axisgrid::BR=255
+	axisgrid::BG=255
+	axisgrid::BB=255
+
+new axis name:fX1
+	axis::hidden=false
+	axis::R=0
+	axis::G=0
+	axis::B=0
+	axis::clip=true
+	axis::redraw_flag=true
+	axis::min=-2.000000000000000e+00
+	axis::max=2.200000000000000e+01
+	axis::inc=1.000000000000000e+01
+	axis::div=0
+	axis::type=linear
+	axis::x=3500
+	axis::y=22000
+	axis::direction=0
+	axis::baseline=true
+	axis::length=14000
+	axis::width=40
+	axis::style=
+	axis::adjust_axis=
+	axis::adjust_position=0
+	axis::arrow=none
+	axis::arrow_length=72426
+	axis::arrow_width=60000
+	axis::wave=none
+	axis::wave_length=300
+	axis::wave_width=40
+	axis::reference=
+	axis::gauge=left
+	axis::gauge_min=0.000000000000000e+00
+	axis::gauge_max=0.000000000000000e+00
+	axis::gauge_style=
+	axis::gauge_length1=100
+	axis::gauge_width1=40
+	axis::gauge_length2=200
+	axis::gauge_width2=40
+	axis::gauge_length3=300
+	axis::gauge_width3=40
+	axis::gauge_R=0
+	axis::gauge_G=0
+	axis::gauge_B=0
+	axis::num=right
+	axis::num_begin=0
+	axis::num_step=0
+	axis::num_num=-1
+	axis::num_auto_norm=5
+	axis::num_head=
+	axis::num_format='%g'
+	axis::num_tail=
+	axis::num_log_pow=true
+	axis::num_pt=2000
+	axis::num_space=0
+	axis::num_font='Helvetica'
+	axis::num_jfont='Gothic'
+	axis::num_script_size=7000
+	axis::num_align=center
+	axis::num_no_zero=false
+	axis::num_direction=normal
+	axis::num_shift_p=0
+	axis::num_shift_n=100
+	axis::num_R=0
+	axis::num_G=0
+	axis::num_B=0
+
+new axis name:fY1
+	axis::hidden=false
+	axis::R=0
+	axis::G=0
+	axis::B=0
+	axis::clip=true
+	axis::redraw_flag=true
+	axis::min=1.000000000000000e-04
+	axis::max=2.000000000000000e-01
+	axis::inc=1.000000000000000e+01
+	axis::div=0
+	axis::type=log
+	axis::x=3500
+	axis::y=22000
+	axis::direction=9000
+	axis::baseline=true
+	axis::length=14000
+	axis::width=40
+	axis::style=
+	axis::adjust_axis=
+	axis::adjust_position=0
+	axis::arrow=none
+	axis::arrow_length=72426
+	axis::arrow_width=60000
+	axis::wave=none
+	axis::wave_length=300
+	axis::wave_width=40
+	axis::reference=
+	axis::gauge=right
+	axis::gauge_min=0.000000000000000e+00
+	axis::gauge_max=0.000000000000000e+00
+	axis::gauge_style=
+	axis::gauge_length1=100
+	axis::gauge_width1=40
+	axis::gauge_length2=200
+	axis::gauge_width2=40
+	axis::gauge_length3=300
+	axis::gauge_width3=40
+	axis::gauge_R=0
+	axis::gauge_G=0
+	axis::gauge_B=0
+	axis::num=left
+	axis::num_begin=0
+	axis::num_step=0
+	axis::num_num=-1
+	axis::num_auto_norm=5
+	axis::num_head=
+	axis::num_format='%g'
+	axis::num_tail=
+	axis::num_log_pow=true
+	axis::num_pt=2000
+	axis::num_space=0
+	axis::num_font='Helvetica'
+	axis::num_jfont='Gothic'
+	axis::num_script_size=7000
+	axis::num_align=right
+	axis::num_no_zero=false
+	axis::num_direction=normal
+	axis::num_shift_p=0
+	axis::num_shift_n=100
+	axis::num_R=0
+	axis::num_G=0
+	axis::num_B=0
+
+new axis name:fU1
+	axis::hidden=false
+	axis::R=0
+	axis::G=0
+	axis::B=0
+	axis::clip=true
+	axis::redraw_flag=true
+	axis::min=0.000000000000000e+00
+	axis::max=0.000000000000000e+00
+	axis::inc=0.000000000000000e+00
+	axis::div=0
+	axis::type=linear
+	axis::x=3500
+	axis::y=8000
+	axis::direction=0
+	axis::baseline=true
+	axis::length=14000
+	axis::width=40
+	axis::style=
+	axis::adjust_axis=
+	axis::adjust_position=0
+	axis::arrow=none
+	axis::arrow_length=72426
+	axis::arrow_width=60000
+	axis::wave=none
+	axis::wave_length=300
+	axis::wave_width=40
+	axis::reference='axis:0'
+	axis::gauge=right
+	axis::gauge_min=0.000000000000000e+00
+	axis::gauge_max=0.000000000000000e+00
+	axis::gauge_style=
+	axis::gauge_length1=100
+	axis::gauge_width1=40
+	axis::gauge_length2=200
+	axis::gauge_width2=40
+	axis::gauge_length3=300
+	axis::gauge_width3=40
+	axis::gauge_R=0
+	axis::gauge_G=0
+	axis::gauge_B=0
+	axis::num=left
+	axis::num_begin=0
+	axis::num_step=0
+	axis::num_num=-1
+	axis::num_auto_norm=5
+	axis::num_head=
+	axis::num_format='%g'
+	axis::num_tail=
+	axis::num_log_pow=true
+	axis::num_pt=2000
+	axis::num_space=0
+	axis::num_font='Helvetica'
+	axis::num_jfont='Gothic'
+	axis::num_script_size=7000
+	axis::num_align=center
+	axis::num_no_zero=false
+	axis::num_direction=normal
+	axis::num_shift_p=0
+	axis::num_shift_n=100
+	axis::num_R=0
+	axis::num_G=0
+	axis::num_B=0
+
+new axis name:fR1
+	axis::hidden=false
+	axis::R=0
+	axis::G=0
+	axis::B=0
+	axis::clip=true
+	axis::redraw_flag=true
+	axis::min=0.000000000000000e+00
+	axis::max=0.000000000000000e+00
+	axis::inc=0.000000000000000e+00
+	axis::div=0
+	axis::type=linear
+	axis::x=17500
+	axis::y=22000
+	axis::direction=9000
+	axis::baseline=true
+	axis::length=14000
+	axis::width=40
+	axis::style=
+	axis::adjust_axis=
+	axis::adjust_position=0
+	axis::arrow=none
+	axis::arrow_length=72426
+	axis::arrow_width=60000
+	axis::wave=none
+	axis::wave_length=300
+	axis::wave_width=40
+	axis::reference='axis:1'
+	axis::gauge=left
+	axis::gauge_min=0.000000000000000e+00
+	axis::gauge_max=0.000000000000000e+00
+	axis::gauge_style=
+	axis::gauge_length1=100
+	axis::gauge_width1=40
+	axis::gauge_length2=200
+	axis::gauge_width2=40
+	axis::gauge_length3=300
+	axis::gauge_width3=40
+	axis::gauge_R=0
+	axis::gauge_G=0
+	axis::gauge_B=0
+	axis::num=right
+	axis::num_begin=0
+	axis::num_step=0
+	axis::num_num=-1
+	axis::num_auto_norm=5
+	axis::num_head=
+	axis::num_format='%g'
+	axis::num_tail=
+	axis::num_log_pow=true
+	axis::num_pt=2000
+	axis::num_space=0
+	axis::num_font='Helvetica'
+	axis::num_jfont='Gothic'
+	axis::num_script_size=7000
+	axis::num_align=left
+	axis::num_no_zero=false
+	axis::num_direction=normal
+	axis::num_shift_p=0
+	axis::num_shift_n=100
+	axis::num_R=0
+	axis::num_G=0
+	axis::num_B=0
+
+axis::grouping 1 0 1 2 3
+
+new file
+	file::hidden=false
+	file::R=0
+	file::G=0
+	file::B=0
+	file::clip=true
+	file::redraw_flag=true
+	file::save_path=unchange
+	file::x=1
+	file::y=2
+	file::type=mark
+	file::interpolation=spline
+	file::fit=
+	file::math_x=
+	file::math_y=
+	file::func_f=
+	file::func_g=
+	file::func_h=
+	file::smooth_x=0
+	file::smooth_y=0
+	file::mark_type=0
+	file::mark_size=200
+	file::line_width=40
+	file::line_style=
+	file::line_join=miter
+	file::line_miter_limit=1000
+	file::R2=255
+	file::G2=255
+	file::B2=255
+	file::remark='#%'\'''
+	file::ifs=' ,	()'
+	file::csv=false
+	file::head_skip=0
+	file::read_step=1
+	file::final_line=-1
+	file::mask=
+	file::move_data=
+	file::move_data_x=
+	file::move_data_y=
+	file::axis_x='axis:0'
+	file::axis_y='axis:1'
+	file::data_clip=true
+	file::file='C:/Users/Ide Nanako/Desktop/kenkyu/sim_4QAM_L1.csv'
+
+file::load_data 'sim_4QAM_L1.csv' '14-5-2026 15:50:04' <<'[EOF]'
+Eb/N0[dB],Result_BER
+0,0.14643
+1,0.12673
+2,0.108497
+3,0.0918715
+4,0.0771362
+5,0.0641767
+6,0.0530076
+7,0.0434827
+8,0.0354827
+9,0.028788
+10,0.0232779
+11,0.0187468
+12,0.0150679
+13,0.0120794
+14,0.00966178
+15,0.00772074
+16,0.00615523
+17,0.00490557
+18,0.00391609
+19,0.00312759
+20,0.00248004
+[EOF]
+
+new file
+	file::hidden=false
+	file::R=0
+	file::G=0
+	file::B=0
+	file::clip=true
+	file::redraw_flag=true
+	file::save_path=unchange
+	file::x=1
+	file::y=2
+	file::type=line
+	file::interpolation=spline
+	file::fit=
+	file::math_x=
+	file::math_y=
+	file::func_f=
+	file::func_g=
+	file::func_h=
+	file::smooth_x=0
+	file::smooth_y=0
+	file::mark_type=0
+	file::mark_size=200
+	file::line_width=40
+	file::line_style=
+	file::line_join=miter
+	file::line_miter_limit=1000
+	file::R2=255
+	file::G2=255
+	file::B2=255
+	file::remark='#%'\'''
+	file::ifs=' ,	()'
+	file::csv=false
+	file::head_skip=0
+	file::read_step=1
+	file::final_line=-1
+	file::mask=
+	file::move_data=
+	file::move_data_x=
+	file::move_data_y=
+	file::axis_x='axis:0'
+	file::axis_y='axis:1'
+	file::data_clip=true
+	file::file='C:/Users/Ide Nanako/Desktop/kenkyu/theory_4QAM_L1.csv'
+
+file::load_data 'theory_4QAM_L1.csv' '14-5-2026 15:47:37' <<'[EOF]'
+Eb/N0[dB],Result_BER
+0,0.146447
+1,0.126733
+2,0.108485
+3,0.0919132
+4,0.0771369
+5,0.0641827
+6,0.0529989
+7,0.0434744
+8,0.0354591
+9,0.0287824
+10,0.0232687
+11,0.0187484
+12,0.0150647
+13,0.0120775
+14,0.00966504
+15,0.007723
+16,0.00616383
+17,0.00491473
+18,0.00391575
+19,0.00311791
+20,0.0024814
+[EOF]
+
+new file
+	file::hidden=false
+	file::R=0
+	file::G=0
+	file::B=0
+	file::clip=true
+	file::redraw_flag=true
+	file::save_path=unchange
+	file::x=1
+	file::y=2
+	file::type=mark
+	file::interpolation=spline
+	file::fit=
+	file::math_x=
+	file::math_y=
+	file::func_f=
+	file::func_g=
+	file::func_h=
+	file::smooth_x=0
+	file::smooth_y=0
+	file::mark_type=0
+	file::mark_size=200
+	file::line_width=40
+	file::line_style=
+	file::line_join=miter
+	file::line_miter_limit=1000
+	file::R2=255
+	file::G2=255
+	file::B2=255
+	file::remark='#%'\'''
+	file::ifs=' ,	()'
+	file::csv=false
+	file::head_skip=0
+	file::read_step=1
+	file::final_line=-1
+	file::mask=
+	file::move_data=
+	file::move_data_x=
+	file::move_data_y=
+	file::axis_x='axis:0'
+	file::axis_y='axis:1'
+	file::data_clip=true
+	file::file='C:/Users/Ide Nanako/Desktop/kenkyu/sim_4QAM_L2.csv'
+
+file::load_data 'sim_4QAM_L2.csv' '14-5-2026 15:59:12' <<'[EOF]'
+Eb/N0[dB],Result_BER
+0,0.115113
+1,0.093889
+2,0.0748191
+3,0.058246
+4,0.0442312
+5,0.032863
+6,0.0238747
+7,0.016979
+8,0.01187
+9,0.00815773
+10,0.00552781
+11,0.00370013
+12,0.00244331
+13,0.0016014
+14,0.0010507
+15,0.00067656
+16,0.000436535
+17,0.000280655
+18,0.000178535
+19,0.000114255
+20,7.215e-05
+[EOF]
+
+new file
+	file::hidden=false
+	file::R=0
+	file::G=0
+	file::B=0
+	file::clip=true
+	file::redraw_flag=true
+	file::save_path=unchange
+	file::x=1
+	file::y=2
+	file::type=line
+	file::interpolation=spline
+	file::fit=
+	file::math_x=
+	file::math_y=
+	file::func_f=
+	file::func_g=
+	file::func_h=
+	file::smooth_x=0
+	file::smooth_y=0
+	file::mark_type=0
+	file::mark_size=200
+	file::line_width=40
+	file::line_style=
+	file::line_join=miter
+	file::line_miter_limit=1000
+	file::R2=255
+	file::G2=255
+	file::B2=255
+	file::remark='#%'\'''
+	file::ifs=' ,	()'
+	file::csv=false
+	file::head_skip=0
+	file::read_step=1
+	file::final_line=-1
+	file::mask=
+	file::move_data=
+	file::move_data_x=
+	file::move_data_y=
+	file::axis_x='axis:0'
+	file::axis_y='axis:1'
+	file::data_clip=true
+	file::file='C:/Users/Ide Nanako/Desktop/kenkyu/theory_4QAM_L2.csv'
+
+file::load_data 'theory_4QAM_L2.csv' '12-5-2026 12:30:06' <<'[EOF]'
+Eb/N0[dB],Result_BER
+0,0.1151
+1,0.0938762
+2,0.0748082
+3,0.0582156
+4,0.0442433
+5,0.0328577
+6,0.0238721
+7,0.0169934
+8,0.0118743
+9,0.00816101
+10,0.00552825
+11,0.00369836
+12,0.00244809
+13,0.00160612
+14,0.00104597
+15,0.000677041
+16,0.000436059
+17,0.000279715
+18,0.000178838
+19,0.000114039
+20,7.25641e-05
+[EOF]
+
+new file
+	file::hidden=false
+	file::R=0
+	file::G=0
+	file::B=0
+	file::clip=true
+	file::redraw_flag=true
+	file::save_path=unchange
+	file::x=1
+	file::y=2
+	file::type=line
+	file::interpolation=spline
+	file::fit=
+	file::math_x=
+	file::math_y=
+	file::func_f=
+	file::func_g=
+	file::func_h=
+	file::smooth_x=0
+	file::smooth_y=0
+	file::mark_type=0
+	file::mark_size=200
+	file::line_width=40
+	file::line_style=
+	file::line_join=miter
+	file::line_miter_limit=1000
+	file::R2=255
+	file::G2=255
+	file::B2=255
+	file::remark='#%'\'''
+	file::ifs=' ,	()'
+	file::csv=false
+	file::head_skip=0
+	file::read_step=1
+	file::final_line=-1
+	file::mask=
+	file::move_data=
+	file::move_data_x=
+	file::move_data_y=
+	file::axis_x='axis:0'
+	file::axis_y='axis:1'
+	file::data_clip=true
+	file::file='C:/Users/Ide Nanako/Desktop/kenkyu/theory_4QAM_L3.csv'
+
+file::load_data 'theory_4QAM_L3.csv' '12-5-2026 14:58:12' <<'[EOF]'
+Eb/N0[dB],Result_BER
+0,0.103516
+1,0.0818302
+2,0.0626545
+3,0.0463652
+4,0.0331108
+5,0.0228011
+6,0.0151426
+7,0.00970806
+8,0.00601896
+9,0.00361761
+10,0.00211388
+11,0.00120463
+12,0.000671617
+13,0.000367465
+14,0.000197871
+15,0.000105133
+16,5.52437e-05
+17,2.87647e-05
+18,1.48661e-05
+19,7.63662e-06
+20,3.90367e-06
+[EOF]
+
+new file
+	file::hidden=false
+	file::R=0
+	file::G=0
+	file::B=0
+	file::clip=true
+	file::redraw_flag=true
+	file::save_path=unchange
+	file::x=1
+	file::y=2
+	file::type=mark
+	file::interpolation=spline
+	file::fit=
+	file::math_x=
+	file::math_y=
+	file::func_f=
+	file::func_g=
+	file::func_h=
+	file::smooth_x=0
+	file::smooth_y=0
+	file::mark_type=0
+	file::mark_size=200
+	file::line_width=40
+	file::line_style=
+	file::line_join=miter
+	file::line_miter_limit=1000
+	file::R2=255
+	file::G2=255
+	file::B2=255
+	file::remark='#%'\'''
+	file::ifs=' ,	()'
+	file::csv=false
+	file::head_skip=0
+	file::read_step=1
+	file::final_line=-1
+	file::mask=
+	file::move_data=
+	file::move_data_x=
+	file::move_data_y=
+	file::axis_x='axis:0'
+	file::axis_y='axis:1'
+	file::data_clip=true
+	file::file='C:/Users/Ide Nanako/Desktop/kenkyu/sim_4QAM_L3.csv'
+
+file::load_data 'sim_4QAM_L3.csv' '14-5-2026 16:06:24' <<'[EOF]'
+Eb/N0[dB],Result_BER
+0,0.103496
+1,0.0818207
+2,0.0626629
+3,0.0463705
+4,0.0331042
+5,0.0227986
+6,0.0151434
+7,0.00971162
+8,0.00601886
+9,0.00361845
+10,0.0021105
+11,0.00120286
+12,0.00067316
+13,0.000366395
+14,0.00019686
+15,0.000105265
+16,5.538e-05
+17,2.838e-05
+18,1.4595e-05
+19,7.695e-06
+20,3.69e-06
+[EOF]
+
+new gra name:viewer
+	gra::left_margin=0
+	gra::top_margin=0
+	gra::zoom=10000
+	gra::paper_width=21000
+	gra::paper_height=29700
+	gra::draw_obj='axisgrid axis file merge rectangle line curve arc polygon mark text'

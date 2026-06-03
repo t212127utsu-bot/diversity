@@ -17,15 +17,15 @@ double calc_f_r_under(double theta_deg_under) {
 
     // --- 回転行列 R の成分定義 ---
     double r00_under = c2_under;
-    double r01_under = -s_under * c_under;
+    double r01_under = s_under * c_under;
     double r02_under = -s_under;
 
-    double r10_under = s_under * c_under + s2_under * c_under;
-    double r11_under = c2_under - s3_under;
-    double r12_under = -s_under * c_under;
+    double r10_under = s2_under * c_under - c_under * s_under;
+    double r11_under = s3_under - c2_under;
+    double r12_under = s_under * c_under;
 
-    double r20_under = s2_under - s_under * c2_under;
-    double r21_under = s_under * c_under + s2_under * c_under;
+    double r20_under = s_under * c2_under + s2_under;
+    double r21_under = s2_under * c_under + s_under * c_under;
     double r22_under = c2_under;
 
     // --- 第1グループ：軸上エラー由来の項 (Term A) ---
