@@ -15,6 +15,18 @@ int gray_code_under(int n) {
     return n ^ (n >> 1);
 }
 
+// 二項係数 nCr
+long long nCr_under(int n, int r) {
+    if (r < 0 || r > n) return 0;
+    if (r == 0 || r == n) return 1;
+    if (r > n / 2) r = n - r;
+    long long res = 1;
+    for (int i = 1; i <= r; ++i) {
+        res = res * (n - i + 1) / i;
+    }
+    return res;
+}
+
 // ハミング距離
 int hamming_dist_under(int a, int b) {
     int val = a ^ b;
@@ -65,8 +77,9 @@ double calculate_general_theory_ber_under(int K_under, int n_bit_under, double t
     int M_under = pow(2, n_bit_under);
     double EbN0_lin_under = pow(10.0, EbN0_dB_under / 10.0);
     
-    // 新しい係数: ((M^2 - 1) / (12 * M * log2(M) * (Eb/N0)))^K
-    double new_coefficient = pow((M_under * M_under - 1.0) / (12.0 * M_under * (double)n_bit_under * EbN0_lin_under), K_under);
+    // 1. 係数の修正: nCr(2K, K) を追加
+    double new_coefficient = (double)nCr_under(2 * K_under, K_under) * 
+                             pow((M_under * M_under - 1.0) / (12.0 * M_under * (double)n_bit_under * EbN0_lin_under), K_under);
 
     // 信号点生成
     vector<int> symbols;
@@ -94,12 +107,22 @@ double calculate_general_theory_ber_under(int K_under, int n_bit_under, double t
                 kappa_under += hamming_dist_under(gray_code_under(idx_i), gray_code_under(idx_hat));
             }
 
-            // 積距離項の計算: prod(1 / (dy_k)^2)
+            // 2. 積距離項の計算: インデックス差に正規化するため 2.0 で割る
             double prod_inv_dy2_under = 1.0;
             for (int row = 0; row < K_under; ++row) {
                 double dy_k_under = 0;
                 for (int col = 0; col < K_under; ++col) {
-                    dy_k_under += R_under[row][col] * (double)(all_m_under[i][col] - all_m_under[hat_i][col]);
+                    dy_k_under += R_under[row][col] * (double)(all_m_under[i][col] - all_m_under[hat_i][col]) / 2.0;
+                }
+                
+                // ガード節: ゼロ除算（特異点）の回避
+                if (abs(dy_k_under) < 1e-9) {
+                    // SSD効果が消失したため、高SNR近似におけるK=1のBER（1 / (4 * EbN0_lin * log2 M)）に近い値を上限とする
+                    // ここでは計算破綻を防ぐため、非常に大きなBER（0.5 = 誤り率最大）あるいは、
+                    // グラフ上目立たない程度の大きな値を返してスキップする。
+                    // 論文のグラフ表現に合わせ、発散を避けるためこのペアの寄与を制限するか、
+                    // あるいは非常に高いBERを返して異常値を表現する。
+                    return 0.5; 
                 }
                 prod_inv_dy2_under *= (1.0 / (dy_k_under * dy_k_under));
             }
@@ -108,21 +131,22 @@ double calculate_general_theory_ber_under(int K_under, int n_bit_under, double t
         }
     }
 
-    return new_coefficient * double_sum_under;
+    // 3. 最終的な正規化: coef * (sum / (K * n_bit))
+    return new_coefficient * (double_sum_under / (double)(K_under * n_bit_under));
 }
 
 int main(int argc, char* argv[]) {
-    if (argc < 5) {
-        cout << "Usage: ./theory_general <K> <n_bit> <EbN0_dB> <theta_start> <theta_end> <step>" << endl;
+    if (argc < 4) {
+        cout << "Usage: ./theory_general <K> <n_bit> <EbN0_dB>" << endl;
         return 1;
     }
 
     int K_under = stoi(argv[1]);
     int n_bit_under = stoi(argv[2]);
     double EbN0_dB_under = stod(argv[3]);
-    double start_th = stod(argv[4]);
-    double end_th = (argc >= 6) ? stod(argv[5]) : start_th;
-    double step_th = (argc >= 7) ? stod(argv[6]) : 0.5;
+    double start_th = 0.1; // 0度での発散を避けるため
+    double end_th = 44.9;   // 45度での発散を避けるため
+    double step_th = 0.01; // 刻み値を0.01度に固定
 
     cout << fixed << setprecision(6);
     cout << "--- Generalized SSD Theory Analysis ---" << endl;
@@ -131,7 +155,7 @@ int main(int argc, char* argv[]) {
     cout << " theta [deg] |      BER_theory" << endl;
     cout << "-------------|-------------------------" << endl;
 
-    string filename = "theory_general_20260515_K" + to_string(K_under) + "_M" + to_string((int)pow(2, n_bit_under)) + ".csv";
+    string filename = "theory_general_corrected_K" + to_string(K_under) + "_M" + to_string((int)pow(2, n_bit_under)) + "_EbN0" + to_string((int)EbN0_dB_under) + ".csv";
     ofstream ofs(filename);
     ofs << "theta,BER_theory" << endl;
 
