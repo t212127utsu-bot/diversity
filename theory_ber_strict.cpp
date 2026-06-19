@@ -18,11 +18,12 @@ double calculate_strict_theory_ber_under(double theta_deg_under, double EsN0_dB_
 
     double EsN0_lin_under = pow(10.0, EsN0_dB_under / 10.0);
 
-    // 回転行列 R の成分 (資料の定義)
+    // 正しい回転行列の要素定義 (R = Rz * Ry * Rx)
     double r_under[3][3];
-    r_under[0][0] = c2_under;         r_under[0][1] = -s_under * c_under; r_under[0][2] = -s_under;
-    r_under[1][0] = s_under * c_under + s2_under * c_under; r_under[1][1] = c2_under - s3_under; r_under[1][2] = -s_under * c_under;
-    r_under[2][0] = s2_under - s_under * c2_under; r_under[2][1] = s_under * c_under + s2_under * c_under; r_under[2][2] = c2_under;
+    r_under[0][0] = c2_under;         r_under[0][1] = c_under * s2_under - s_under * c_under; r_under[0][2] = c2_under * s_under + s2_under;
+    r_under[1][0] = s_under * c_under; r_under[1][1] = s3_under + c2_under; r_under[1][2] = s2_under * c_under - c_under * s_under;
+    r_under[2][0] = -s_under;         r_under[2][1] = c_under * s_under; r_under[2][2] = c2_under;
+
 
     // SNR を考慮した項の計算用ラムダ
     auto calc_snr_term_under = [&](const vector<double>& dy_under, double numerator_under) {

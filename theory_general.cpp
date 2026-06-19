@@ -63,25 +63,36 @@ void get_rotation_matrix_under(int K, double theta_deg_under, vector<vector<doub
         double c2 = c * c;
         double s2 = s * s;
         double s3 = s2 * s;
-        // 資料の式 51-61
-        R_under[0][0] = c2;             R_under[0][1] = -s * c;         R_under[0][2] = -s;
-        R_under[1][0] = s * c + s2 * c; R_under[1][1] = c2 - s3;        R_under[1][2] = -s * c;
-        R_under[2][0] = s2 - s * c2;    R_under[2][1] = s * c + s2 * c; R_under[2][2] = c2;
+        // 正しい回転行列の要素定義 (R = Rz * Ry * Rx)
+        R_under[0][0] = c2;             R_under[0][1] = c * s2 - s * c; R_under[0][2] = c2 * s + s2;
+        R_under[1][0] = s * c;          R_under[1][1] = s3 + c2;        R_under[1][2] = s2 * c - c * s;
+        R_under[2][0] = -s;             R_under[2][1] = c * s;          R_under[2][2] = c2;
     } else {
         // デフォルトは単位行列
         for(int i=0; i<K; ++i) R_under[i][i] = 1.0;
     }
 }
 
+// 組み合わせ nCr (PER計算用)
+double nCr_double(int n, int r) {
+    if (r < 0 || r > n) return 0.0;
+    if (r == 0 || r == n) return 1.0;
+    if (r > n / 2) r = n - r;
+    double res = 1.0;
+    for (int i = 1; i <= r; ++i) {
+        res = res * (double)(n - i + 1) / (double)i;
+    }
+    return res;
+}
+
 double calculate_general_theory_ber_under(int K_under, int n_bit_under, double theta_deg_under, double EbN0_dB_under) {
     int M_under = pow(2, n_bit_under);
     double EbN0_lin_under = pow(10.0, EbN0_dB_under / 10.0);
     
-    // 1. 係数の修正: nCr(2K, K) を追加
-    double new_coefficient = (double)nCr_under(2 * K_under, K_under) * 
-                             pow((M_under * M_under - 1.0) / (12.0 * M_under * (double)n_bit_under * EbN0_lin_under), K_under);
+    // 平均SNR期待値の計算のための係数: 6 * log2(M) / (M^2 - 1) * Eb/N0 (document.pdf 式 8, 28)
+    double gamma_factor = (6.0 * (double)n_bit_under) / (M_under * M_under - 1.0) * EbN0_lin_under;
 
-    // 信号点生成
+    // 信号点生成 (ここでは座標ではなく、後でインデックス計算に使うための準備)
     vector<int> symbols;
     for (int i = 0; i < M_under; ++i) symbols.push_back(2 * i + 1 - M_under);
 
@@ -93,46 +104,66 @@ double calculate_general_theory_ber_under(int K_under, int n_bit_under, double t
     vector<vector<double>> R_under(K_under, vector<double>(K_under, 0.0));
     get_rotation_matrix_under(K_under, theta_deg_under, R_under);
 
-    double double_sum_under = 0;
+    double total_ber_sum = 0.0;
+    int num_vectors = all_m_under.size();
+
+    // 台形法による Craig の数値積分用パラメータ (N = 50 分割)
+    int num_steps = 100;
+    double dtheta = (M_PI / 2.0) / num_steps;
 
     // 二重ループ: i = 0 to M^K-1, hat_i = i+1 to M^K-1
-    for (int i = 0; i < all_m_under.size(); ++i) {
-        for (int hat_i = i + 1; hat_i < all_m_under.size(); ++hat_i) {
+    for (int i = 0; i < num_vectors; ++i) {
+        for (int hat_i = i + 1; hat_i < num_vectors; ++hat_i) {
             
-            // ハミング距離 kappa
-            int kappa_under = 0;
+            // ハミング距離 kappa (正規化済み: document2 Eq.36)
+            int kappa_raw = 0;
             for (int k = 0; k < K_under; ++k) {
                 int idx_i = (all_m_under[i][k] + M_under - 1) / 2;
                 int idx_hat = (all_m_under[hat_i][k] + M_under - 1) / 2;
-                kappa_under += hamming_dist_under(gray_code_under(idx_i), gray_code_under(idx_hat));
+                kappa_raw += hamming_dist_under(idx_i, idx_hat);
             }
+            double kappa = (double)kappa_raw / (double)(K_under * n_bit_under);
 
-            // 2. 積距離項の計算: インデックス差に正規化するため 2.0 で割る
-            double prod_inv_dy2_under = 1.0;
+            // 各次元の dy_k^2 を計算
+            vector<double> dy2_under(K_under, 0.0);
             for (int row = 0; row < K_under; ++row) {
-                double dy_k_under = 0;
+                double dy_k = 0;
                 for (int col = 0; col < K_under; ++col) {
-                    dy_k_under += R_under[row][col] * (double)(all_m_under[i][col] - all_m_under[hat_i][col]) / 2.0;
+                    int m_i = (all_m_under[i][col] + M_under - 1) / 2;
+                    int m_hat = (all_m_under[hat_i][col] + M_under - 1) / 2;
+                    dy_k += R_under[col][row] * (double)(m_hat - m_i);
                 }
-                
-                // ガード節: ゼロ除算（特異点）の回避
-                if (abs(dy_k_under) < 1e-9) {
-                    // SSD効果が消失したため、高SNR近似におけるK=1のBER（1 / (4 * EbN0_lin * log2 M)）に近い値を上限とする
-                    // ここでは計算破綻を防ぐため、非常に大きなBER（0.5 = 誤り率最大）あるいは、
-                    // グラフ上目立たない程度の大きな値を返してスキップする。
-                    // 論文のグラフ表現に合わせ、発散を避けるためこのペアの寄与を制限するか、
-                    // あるいは非常に高いBERを返して異常値を表現する。
-                    return 0.5; 
-                }
-                prod_inv_dy2_under *= (1.0 / (dy_k_under * dy_k_under));
+                dy2_under[row] = dy_k * dy_k;
             }
 
-            double_sum_under += (double)kappa_under * prod_inv_dy2_under;
+            // Craig の公式に基づく積分の計算 (trapezoidal rule)
+            double per_sum = 0.0;
+            for (int s_idx = 1; s_idx < num_steps; ++s_idx) {
+                double t_val = s_idx * dtheta;
+                double sin2 = sin(t_val) * sin(t_val);
+                double prod_term = 1.0;
+                for (int k = 0; k < K_under; ++k) {
+                    prod_term *= 1.0 / (1.0 + (gamma_factor * dy2_under[k]) / (2.0 * sin2));
+                }
+                per_sum += prod_term;
+            }
+            
+            // theta = pi/2 (sin^2 = 1) の寄与
+            double prod_half_pi = 1.0;
+            for (int k = 0; k < K_under; ++k) {
+                prod_half_pi *= 1.0 / (1.0 + (gamma_factor * dy2_under[k]) / 2.0);
+            }
+            
+            // theta = 0 の寄与は sin^2(0) = 0 より分母が無限大になるため、値は 0 になります (0.5 * 0 = 0)
+            double per_val = (dtheta / M_PI) * (per_sum + 0.5 * prod_half_pi);
+
+            // 左右対称なペアなので 2倍して足し合わせる
+            total_ber_sum += 2.0 * kappa * per_val;
         }
     }
 
-    // 3. 最終的な正規化: coef * (sum / (K * n_bit))
-    return new_coefficient * (double_sum_under / (double)(K_under * n_bit_under));
+    // 全体の送信シンボル数 M^K で割り、BERを返却
+    return total_ber_sum / (double)num_vectors;
 }
 
 int main(int argc, char* argv[]) {
@@ -144,9 +175,19 @@ int main(int argc, char* argv[]) {
     int K_under = stoi(argv[1]);
     int n_bit_under = stoi(argv[2]);
     double EbN0_dB_under = stod(argv[3]);
-    double start_th = 0.1; // 0度での発散を避けるため
-    double end_th = 44.9;   // 45度での発散を避けるため
-    double step_th = 0.01; // 刻み値を0.01度に固定
+    double start_th = 0.0;
+    double end_th = (K_under == 3) ? 90.0 : 45.0;
+    double step_th = 0.01;
+
+    if (argc >= 5) {
+        start_th = stod(argv[4]);
+    }
+    if (argc >= 6) {
+        end_th = stod(argv[5]);
+    }
+    if (argc >= 7) {
+        step_th = stod(argv[6]);
+    }
 
     cout << fixed << setprecision(6);
     cout << "--- Generalized SSD Theory Analysis ---" << endl;
@@ -155,7 +196,7 @@ int main(int argc, char* argv[]) {
     cout << " theta [deg] |      BER_theory" << endl;
     cout << "-------------|-------------------------" << endl;
 
-    string filename = "theory_general_corrected_K" + to_string(K_under) + "_M" + to_string((int)pow(2, n_bit_under)) + "_EbN0" + to_string((int)EbN0_dB_under) + ".csv";
+    string filename = "theory_general_eq43_K" + to_string(K_under) + "_M" + to_string((int)pow(2, n_bit_under)) + "_EbN0" + to_string((int)EbN0_dB_under) + ".csv";
     ofstream ofs(filename);
     ofs << "theta,BER_theory" << endl;
 

@@ -40,10 +40,10 @@ namespace {
             double c2 = c * c;
             double s2 = s * s;
             double s3 = s2 * s;
-            // 資料の式 51-61
-            R_under[0][0] = c2;             R_under[0][1] = -s * c;         R_under[0][2] = -s;
-            R_under[1][0] = s * c + s2 * c; R_under[1][1] = c2 - s3;        R_under[1][2] = -s * c;
-            R_under[2][0] = s2 - s * c2;    R_under[2][1] = s * c + s2 * c; R_under[2][2] = c2;
+            // 正しい回転行列の要素定義 (R = Rz * Ry * Rx)
+            R_under[0][0] = c2;             R_under[0][1] = c * s2 - s * c; R_under[0][2] = c2 * s + s2;
+            R_under[1][0] = s * c;          R_under[1][1] = s3 + c2;        R_under[1][2] = s2 * c - c * s;
+            R_under[2][0] = -s;             R_under[2][1] = c * s;          R_under[2][2] = c2;
         } else {
             // デフォルトは単位行列
             for(int i=0; i<K; ++i) R_under[i][i] = 1.0;
