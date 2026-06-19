@@ -120,7 +120,7 @@ double calculate_general_theory_ber_under(int K_under, int n_bit_under, double t
             for (int k = 0; k < K_under; ++k) {
                 int idx_i = (all_m_under[i][k] + M_under - 1) / 2;
                 int idx_hat = (all_m_under[hat_i][k] + M_under - 1) / 2;
-                kappa_raw += hamming_dist_under(idx_i, idx_hat);
+                kappa_raw += hamming_dist_under(gray_code_under(idx_i), gray_code_under(idx_hat));
             }
             double kappa = (double)kappa_raw / (double)(K_under * n_bit_under);
 
