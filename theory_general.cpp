@@ -196,7 +196,8 @@ int main(int argc, char* argv[]) {
     cout << " theta [deg] |      BER_theory" << endl;
     cout << "-------------|-------------------------" << endl;
 
-    string filename = "theory_general_eq43_K" + to_string(K_under) + "_M" + to_string((int)pow(2, n_bit_under)) + "_EbN0" + to_string((int)EbN0_dB_under) + ".csv";
+    string out_dir = "C:/Users/Ide Nanako/Desktop/result/";
+    string filename = out_dir + "theory_general_eq43_K" + to_string(K_under) + "_M" + to_string((int)pow(2, n_bit_under)) + "_EbN0" + to_string((int)EbN0_dB_under) + ".csv";
     ofstream ofs(filename);
     ofs << "theta,BER_theory" << endl;
 
